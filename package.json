@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "hono": "^5.0.2",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
