@@ -1,0 +1,12 @@
+{
+  "name": "backend-hono",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-20",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "absensi_guru_db",
+      "database_id": "0bf9d5b0-2fcc-49bd-b107-2d9f5a8f2274"
+    }
+  ]
+}

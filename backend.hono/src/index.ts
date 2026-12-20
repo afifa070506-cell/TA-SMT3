@@ -1,6 +1,10 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 
+type Bindings = {
+  DB: D1Database
+}
+
 type AbsensiBody = {
   nip?: string
   nama?: string
@@ -8,19 +12,15 @@ type AbsensiBody = {
   keterangan?: string
 }
 
-const app = new Hono()
+const app = new Hono<{ Bindings: CloudflareBindings }>()
 app.use('/api/*', cors())
 
-const riwayatAbsensi: Array<{
-  waktu: string
-  nip: string
-  nama: string
-  status: string
-  keterangan: string
-}> = []
+app.get('/api/absensi', async (c) => {
+  const { results } = await c.env.DB
+    .prepare('SELECT id, waktu, nip, nama, status, keterangan FROM riwayat_absensi ORDER BY id DESC')
+    .all()
 
-app.get('/api/absensi', (c) => {
-  return c.json({ data: riwayatAbsensi })
+  return c.json({ data: results })
 })
 
 app.post('/api/absensi', async (c) => {
@@ -35,16 +35,21 @@ app.post('/api/absensi', async (c) => {
     return c.json({ message: 'NIP, Nama, dan Status wajib diisi.' }, 400)
   }
 
-  const record = {
-    waktu: new Date().toISOString(),
-    nip,
-    nama,
-    status,
-    keterangan,
+  if (['Izin', 'Sakit', 'Dinas Luar'].includes(status) && keterangan === '-') {
+    return c.json({ message: 'Keterangan wajib diisi untuk Izin, Sakit, atau Dinas Luar.' }, 400)
   }
 
-  riwayatAbsensi.push(record)
-  return c.json({ message: 'Absensi berhasil dicatat', data: record }, 201)
+  const waktu = new Date().toISOString()
+  const inserted = await c.env.DB
+    .prepare(
+      `INSERT INTO riwayat_absensi (waktu, nip, nama, status, keterangan)
+       VALUES (?1, ?2, ?3, ?4, ?5)
+       RETURNING id, waktu, nip, nama, status, keterangan`
+    )
+    .bind(waktu, nip, nama, status, keterangan)
+    .first()
+
+  return c.json({ message: 'Absensi berhasil dicatat', data: inserted }, 201)
 })
 
 export default app

@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS riwayat_absensi (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  waktu TEXT NOT NULL,
+  nip TEXT NOT NULL,
+  nama TEXT NOT NULL,
+  status TEXT NOT NULL,
+  keterangan TEXT NOT NULL DEFAULT '-'
+);
