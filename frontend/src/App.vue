@@ -19,6 +19,7 @@ async function kirimAbsen() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        waktu: new Date().toISOString(),
         nip: nip.value,
         nama: nama.value,
         status: status.value,
@@ -26,19 +27,17 @@ async function kirimAbsen() {
       })
     })
 
-    const result = await res.json()
     if (!res.ok) {
-      pesan.value = result.message || 'Gagal mengirim absensi.'
-      return
+      throw new Error('Gagal mengirim data absensi')
     }
 
-    pesan.value = `Tercatat: ${result.data.nama} (${result.data.status})`
+    pesan.value = 'Absensi berhasil dikirim!'
     nip.value = ''
     nama.value = ''
     status.value = 'Hadir'
     keterangan.value = ''
-  } catch {
-    pesan.value = 'Tidak dapat terhubung ke server Hono.'
+  } catch (err) {
+    pesan.value = err instanceof Error ? err.message : 'Terjadi kesalahan'
   } finally {
     loading.value = false
   }
@@ -46,31 +45,34 @@ async function kirimAbsen() {
 </script>
 
 <template>
-  <div class="container">
-    <h2>Daftar Hadir Guru</h2>
-    <form @submit.prevent="kirimAbsen">
-      <label>NIP / Kode Guru</label>
-      <input v-model="nip" type="text" required />
-
-      <label>Nama Guru</label>
-      <input v-model="nama" type="text" required />
-
-      <label>Status Kehadiran</label>
-      <select v-model="status">
-        <option value="Hadir">Hadir</option>
-        <option value="Izin">Izin</option>
-        <option value="Sakit">Sakit</option>
-        <option value="Dinas Luar">Dinas Luar</option>
-      </select>
-
-      <label>Keterangan</label>
-      <textarea v-model="keterangan" rows="2"></textarea>
-
-      <button type="submit" :disabled="loading">
-        {{ loading ? 'Menyimpan...' : 'Kirim Kehadiran' }}
+  <main style="max-width: 480px; margin: 2rem auto; font-family: sans-serif;">
+    <h1>Absensi Guru</h1>
+    <form @submit.prevent="kirimAbsen" style="display: grid; gap: 0.75rem;">
+      <div>
+        <label>NIP</label><br />
+        <input v-model="nip" type="text" required style="width: 100%; padding: 0.4rem;" />
+      </div>
+      <div>
+        <label>Nama Guru</label><br />
+        <input v-model="nama" type="text" required style="width: 100%; padding: 0.4rem;" />
+      </div>
+      <div>
+        <label>Status</label><br />
+        <select v-model="status" style="width: 100%; padding: 0.4rem;">
+          <option value="Hadir">Hadir</option>
+          <option value="Izin">Izin</option>
+          <option value="Sakit">Sakit</option>
+          <option value="Dinas Luar">Dinas Luar</option>
+        </select>
+      </div>
+      <div>
+        <label>Keterangan</label><br />
+        <input v-model="keterangan" type="text" style="width: 100%; padding: 0.4rem;" />
+      </div>
+      <button type="submit" :disabled="loading" style="padding: 0.5rem;">
+        {{ loading ? 'Mengirim...' : 'Kirim Absen' }}
       </button>
     </form>
-
-    <p v-if="pesan">{{ pesan }}</p>
-  </div>
+    <p v-if="pesan" style="margin-top: 1rem;">{{ pesan }}</p>
+  </main>
 </template>
