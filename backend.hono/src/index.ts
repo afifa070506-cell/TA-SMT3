@@ -1,10 +1,6 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 
-type Bindings = {
-  DB: D1Database
-}
-
 type AbsensiBody = {
   nip?: string
   nama?: string
