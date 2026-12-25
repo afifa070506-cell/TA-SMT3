@@ -8,7 +8,7 @@ type AbsensiBody = {
   keterangan?: string
 }
 
-const app = new Hono<{ Bindings: CloudflareBindings }>()
+const app = new Hono<{ Bindings: Env }>()
 app.use('/api/*', cors())
 
 app.get('/api/absensi', async (c) => {
