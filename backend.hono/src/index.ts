@@ -11,6 +11,14 @@ type AbsensiBody = {
 const app = new Hono<{ Bindings: Env }>()
 app.use('/api/*', cors())
 
+app.get('/', (c) => {
+  return c.json({
+    ok: true,
+    service: 'daftar-absensi',
+    endpoint: '/api/absensi',
+ })
+})
+
 app.get('/api/absensi', async (c) => {
   const { results } = await c.env.DB
     .prepare('SELECT id, waktu, nip, nama, status, keterangan FROM riwayat_absensi ORDER BY id DESC')
