@@ -8,7 +8,7 @@ const keterangan = ref('')
 const pesan = ref('')
 const loading = ref(false)
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://daftar-absensi.<subdomain-anda>.workers.dev'
+const API_URL = import.meta.env.VITE_API_URL || 'https://daftar-absensi.afifa070506.workers.dev'
 
 async function kirimAbsen() {
   loading.value = true
